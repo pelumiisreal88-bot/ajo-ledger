@@ -1,0 +1,22 @@
+{
+  "name": "Ajo Ledger — Community Savings Circle",
+  "short_name": "Ajo Ledger",
+  "description": "Offline-first Ajo, Esusu, and cooperative contribution ledger with WhatsApp receipts.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F6F7F5",
+  "theme_color": "#4A7C59",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/4A7C59/FFFFFF?text=AL",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://placehold.co/512x512/4A7C59/FFFFFF?text=AL",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

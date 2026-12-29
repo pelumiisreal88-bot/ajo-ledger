@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4A7C59" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ajo Ledger" />
+  <meta name="description" content="Cloud-synced, offline-first Ajo, Esusu, and cooperative contribution ledger with WhatsApp receipts." />
+  <link rel="manifest" href="manifest.json" />
+  <title>Ajo Ledger — Community Savings Circle</title>
+  <style>
+    /* =========================================
+       Design Tokens & Minimal Apple-Inspired UI
+       ========================================= */
+    :root {
+      --bg: #F6F7F5;
+      --surface: #FFFFFF;
+      --surface-subtle: #F0F2EE;
+      --text: #1F2421;
+      --text-muted: #66706A;
+      --text-light: #8C958F;
+      --border: #E5E8E3;
+      --sage: #4A7C59;
+      --sage-hover: #3E6A4B;
+      --sage-soft: #EBF2ED;
+      --sage-text: #2F5A3C;
+      --amber-soft: #FDF5E6;
+      --amber-text: #946200;
+      --blue-soft: #EBF3FE;
+      --blue-text: #2C5282;
+      --danger: #C0392B;
+      --danger-soft: #FDECEA;
+      --shadow-sm: 0 1px 2px rgba(20, 28, 22, 0.04);
+      --shadow-md: 0 8px 24px rgba(20, 28, 22, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body.dark {
+      --bg: #121513;
+      --surface: #1B1F1C;
+      --surface-subtle: #242A26;
+      --text: #EDF1EE;
+      --text-muted: #A1ABA4;
+      --text-light: #78827B;
+      --border: #2D3530;
+      --sage: #5E9970;
+      --sage-hover: #6EAD81;
+      --sage-soft: #1F3225;
+      --sage-text: #8FD1A3;
+      --amber-soft: #332712;
+      --amber-text: #F0C065;
+      --blue-soft: #1A2838;
+      --blue-text: #82B1FF;
+      --danger: #E05D4D;
+      --danger-soft: #381F1C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px 96px;
+    }
+
+    /* Typography & Badges */
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sage-text);
+      background: var(--sage-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+    .sync-badge.online { background: var(--sage-soft); color: var(--sage-text); }
+    .sync-badge.guest { background: var(--amber-soft); color: var(--amber-text); }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--sage);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.1s ease;
+      font-family: inherit;
+    }
+    .btn-primary:hover { background: var(--sage-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+      font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--border); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease;
+      font-family: inherit;
+    }
+    .icon-btn:hover { background: var(--surface-subtle); }
+
+    .text-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-family: inherit;
+    }
+    .text-btn:hover { color: var(--sage-text); }
+
+    /* Auth Screen */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+      color: var(--text-light);
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .error-banner {
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--sage);
+      background: var(--surface);
+    }
+
+    /* Headers */
+    .app-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .group-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .group-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    /* Dashboard Group Cards */
+    .group-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .group-card:hover { border-color: var(--sage); }
+    .group-card:active { transform: scale(0.99); }
+
+    .group-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .group-card-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .group-card-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .group-card-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .group-card-stats strong { color: var(--sage-text); }
+
+    /* Cycle Bar & Summary */
+    .cycle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cycle-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cycle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cycle-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .cycle-label {
+      font-size: 15px;
+      font-weight: 600;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .freq-badge {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .cycle-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .cycle-date-input {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-value { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .stat-value.sage { color: var(--sage-text); }
+    .stat-meta { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--sage);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .payout-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--sage-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .payout-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sage-text);
+    }
+    .payout-name { font-size: 15px; font-weight: 700; margin-top: 1px; }
+    .payout-pot { text-align: right; }
+    .payout-pot strong { display: block; font-size: 15px; color: var(--sage-text); }
+    .payout-pot span { font-size: 11px; color: var(--text-muted); }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 20px 2px 10px;
+    }
+    .section-title { font-size: 15px; font-weight: 600; }
+
+    /* Member Cards */
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .member-card.is-paid { border-color: var(--sage); }
+
+    .member-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .member-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .rotation-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .member-card.is-recipient .rotation-badge {
+      background: var(--sage);
+      color: #FFFFFF;
+    }
+
+    .member-name { font-size: 15px; font-weight: 600; word-break: break-word; }
+    .member-phone { font-size: 12.5px; color: var(--text-muted); margin-top: 1px; }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+    .status-pill.collecting { background: var(--sage-soft); color: var(--sage-text); }
+    .status-pill.paid-out { background: var(--blue-soft); color: var(--blue-text); }
+    .status-pill.pending { background: var(--amber-soft); color: var(--amber-text); }
+
+    .paid-timestamp { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+    .card-top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .edit-member-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .edit-member-btn:hover { background: var(--surface-subtle); color: var(--text); }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      font-size: 17px;
+      line-height: 1;
+    }
+    .delete-btn:hover { color: var(--danger); background: var(--danger-soft); }
+
+    .member-actions {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-paid-btn {
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .toggle-paid-btn.paid {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+    }
+
+    .wa-btn {
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--sage-soft);
+      color: var(--sage-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Activity Log */
+    .log-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .log-list {
+      list-style: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .log-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12.5px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .log-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .log-time { font-size: 11px; color: var(--text-light); }
+
+    /* Backup Actions */
+    .backup-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(246, 247, 245, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      z-index: 20;
+    }
+    body.dark .bottom-bar { background: rgba(18, 21, 19, 0.92); }
+
+    .bottom-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 22, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+    .share-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+      margin-bottom: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #1F2421;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    @media (max-width: 420px) {
+      .group-title { font-size: 19px; }
+      .stat-value { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================
+       1. Auth Screen (Login / Signup / Guest)
+       ========================================= -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-tag"><span class="brand-dot"></span> Ajo Ledger</div>
+      <h1 class="auth-title">Your savings circle, organized.</h1>
+      <p class="auth-subtitle">Track Ajo, Esusu, and cooperative contributions with real-time cloud sync and one-tap WhatsApp receipts.</p>
+
+      <div id="authError" class="error-banner hidden"></div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignup">Create Account</button>
+      </div>
+
+      <form id="authForm">
+        <div class="form-group">
+          <label class="form-label" for="authEmail">Email Address</label>
+          <input class="form-input" id="authEmail" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="authPassword">Password</label>
+          <input class="form-input" id="authPassword" type="password" placeholder="At least 6 characters" minlength="6" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 6px;" id="authSubmitBtn">Sign In</button>
+      </form>
+
+      <button type="button" class="btn-secondary" id="googleSignInBtn" style="width: 100%; margin-top: 10px;">
+        Continue with Google
+      </button>
+
+      <div class="divider">or</div>
+
+      <button type="button" class="btn-secondary" id="guestModeBtn" style="width: 100%;">
+        Try Offline / Guest Mode
+      </button>
+      <p style="font-size: 11.5px; color: var(--text-light); text-align: center; margin-top: 10px;">
+        Guest mode saves everything privately on this device.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================
+       2. Groups Dashboard View
+       ========================================= -->
+  <main id="dashboardView" class="container hidden">
+    <header class="app-header">
+      <div>
+        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+          <span class="brand-tag" style="margin: 0;"><span class="brand-dot"></span> Ajo Ledger</span>
+          <span id="syncBadgeDash" class="sync-badge guest">Guest Mode</span>
+        </div>
+        <h1 class="group-title">My Savings Circles</h1>
+        <p class="group-subtitle" id="userEmailDisplay">Offline on this device</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleDash" aria-label="Toggle dark mode">🌙</button>
+        <button class="icon-btn" id="signOutBtn">Exit</button>
+      </div>
+    </header>
+
+    <div class="section-header" style="margin-top: 8px;">
+      <h2 class="section-title">Active Groups (<span id="groupCountDisplay">0</span>)</h2>
+      <button class="btn-primary" id="openNewGroupBtn">+ New Group</button>
+    </div>
+
+    <div id="groupGrid" class="group-grid"></div>
+
+    <div class="backup-actions" style="margin-top: 24px;">
+      <button class="icon-btn" id="exportAllBtn">Export All (JSON)</button>
+      <button class="icon-btn" id="importAllBtn">Import Backup</button>
+      <input type="file" id="importFileInput" accept="application/json,.json" class="hidden" />
+    </div>
+  </main>
+
+  <!-- =========================================
+       3. Single Group Ledger View
+       ========================================= -->
+  <main id="groupView" class="container hidden">
+    <header class="app-header">
+      <div>
+        <button class="text-btn" id="backToDashBtn" style="padding-left: 0; margin-bottom: 4px; text-decoration: none; font-weight: 600;">
+          ← All Groups
+        </button>
+        <h1 class="group-title" id="groupNameDisplay">Estate Monthly Ajo</h1>
+        <p class="group-subtitle" id="groupMetaDisplay">₦20,000 per member · Monthly</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleGroup" aria-label="Toggle dark mode">🌙</button>
+        <button class="icon-btn" id="openSettingsBtn">Edit</button>
+      </div>
+    </header>
+
+    <!-- Summary Card -->
+    <section class="card">
+      <div class="cycle-bar">
+        <div class="cycle-nav">
+          <button class="cycle-btn" id="prevCycleBtn" aria-label="Previous cycle">‹</button>
+          <span class="cycle-label" id="cycleLabel">Cycle 1</span>
+          <button class="cycle-btn" id="nextCycleBtn" aria-label="Next cycle">›</button>
+        </div>
+        <span class="freq-badge" id="freqBadge">Monthly</span>
+      </div>
+
+      <div class="cycle-date-row">
+        <label for="cycleDateInput">Due / Collection Date</label>
+        <input class="cycle-date-input" type="date" id="cycleDateInput" />
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Collected</div>
+          <div class="stat-value sage" id="totalCollectedDisplay">₦0</div>
+          <div class="stat-meta" id="totalTargetDisplay">of ₦0 target</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Paid Members</div>
+          <div class="stat-value" id="paidCountDisplay">0 / 0</div>
+          <div class="stat-meta" id="percentDisplay">0% complete</div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="payout-banner">
+        <div>
+          <div class="payout-label">Next Payout (Rotation)</div>
+          <div class="payout-name" id="nextPayoutName">—</div>
+        </div>
+        <div class="payout-pot">
+          <strong id="payoutPotAmount">₦0</strong>
+          <span>Full circle pot</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Members -->
+    <div class="section-header">
+      <h2 class="section-title">Members & Rotation</h2>
+      <button class="btn-primary" id="openAddMemberBtn">+ Add Member</button>
+    </div>
+
+    <div class="member-list" id="memberList"></div>
+
+    <!-- Activity Log -->
+    <section class="card" style="margin-top: 18px;">
+      <button class="log-toggle" id="toggleLogBtn" aria-expanded="false">
+        <span>Activity Log (<span id="logCount">0</span>)</span>
+        <span id="logChevron">▾</span>
+      </button>
+      <ul class="log-list hidden" id="activityLogList"></ul>
+    </section>
+
+    <!-- Sticky Bottom Actions -->
+    <div class="bottom-bar">
+      <div class="bottom-inner">
+        <button class="btn-secondary" id="openShareBtn">Share Read-Only</button>
+        <button class="btn-primary" id="copySummaryBtn">Copy WA Summary</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================
+       Modals
+       ========================================= -->
+  <!-- Create / Edit Group Modal -->
+  <div class="modal-backdrop hidden" id="groupModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 class="modal-title" id="groupModalTitle">New Savings Circle</h3>
+      <form id="groupForm">
+        <div class="form-group">
+          <label class="form-label" for="inputGroupName">Group Name</label>
+          <input class="form-input" id="inputGroupName" type="text" placeholder="e.g., Office Monthly Ajo" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputAmount">Contribution Amount (₦)</label>
+          <input class="form-input" id="inputAmount" type="number" min="100" step="100" value="20000" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputFrequency">Frequency</label>
+          <select class="form-select" id="inputFrequency">
+            <option value="Daily">Daily</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Monthly" selected>Monthly</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closeGroupModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveGroupBtn">Save Group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Member Modal -->
+  <div class="modal-backdrop hidden" id="memberModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 class="modal-title" id="memberModalTitle">Add Member</h3>
+      <form id="memberForm">
+        <div class="form-group">
+          <label class="form-label" for="inputMemberName">Full Name</label>
+          <input class="form-input" id="inputMemberName" type="text" placeholder="e.g., Olumide Balogun" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputMemberPhone">Nigerian Phone Number</label>
+          <input class="form-input" id="inputMemberPhone" type="tel" placeholder="e.g., 0803 123 4567" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closeMemberModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="memberSubmitBtn">Add to Circle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Read-Only View Modal -->
+  <div class="modal-backdrop hidden" id="shareModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 class="modal-title">Share Read-Only Snapshot</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        Send this read-only ledger snapshot to group members on WhatsApp so everyone can verify who has paid without editing records.
+      </p>
+      <div class="share-preview" id="sharePreviewText"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="closeShareModalBtn">Close</button>
+        <button type="button" class="btn-primary" id="copyShareSnapshotBtn">Copy Snapshot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 class="modal-title" id="confirmTitle">Are you sure?</h3>
+      <p id="confirmMessage" style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================
+       Configuration & State
+       ========================================= */
+    const STORAGE_KEY = "ajo_ledger_cloud_v1";
+    const THEME_KEY = "ajo_ledger_dark_mode";
+
+    const appId = "ajo-ledger-app";
+    const firebaseConfig = {
+      apiKey: "AIzaSyDirOlkyp7BmR9KVcvRynvvJ0Z3cX-NuV0",
+      authDomain: "ajo-ledger.firebaseapp.com",
+      projectId: "ajo-ledger",
+      storageBucket: "ajo-ledger.firebasestorage.app",
+      messagingSenderId: "741193316361",
+      appId: "1:741193316361:web:00cd2992c86783a8e9e0d8"
+    };
+
+    let auth = null;
+    let db = null;
+    let unsubscribeGroups = null;
+
+    let currentUser = null;
+    let isGuestMode = false;
+    let authMode = "login"; // "login" | "signup"
+
+    let groups = [];
+    let activeGroupId = null;
+    let editingGroupId = null;
+    let editingMemberId = null;
+    let pendingConfirmAction = null;
+
+    // Initialize Firebase with your ajo-ledger config
+    if (firebaseConfig && firebaseConfig.apiKey) {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    }
+
+    /* =========================================
+       Default Demo Data
+       ========================================= */
+    function createSampleGroup() {
+      const now = new Date().toISOString();
+      return {
+        id: "grp_sample_" + Date.now().toString(36),
+        name: "Estate Monthly Ajo",
+        amount: 20000,
+        frequency: "Monthly",
+        currentCycle: 1,
+        members: [
+          { id: "m1", name: "Tunde Adeyemi", phone: "08031234567" },
+          { id: "m2", name: "Adaeze Okafor", phone: "08092345678" },
+          { id: "m3", name: "Ibrahim Musa", phone: "2348023456789" },
+          { id: "m4", name: "Chidinma Eze", phone: "08144567890" }
+        ],
+        payments: {
+          1: {
+            m1: { paid: true, paidAt: now },
+            m2: { paid: true, paidAt: now }
+          }
+        },
+        cycleDates: {},
+        logs: [{ text: "Circle initialized with 4 sample members.", time: now }]
+      };
+    }
+
+    /* =========================================
+       Helpers
+       ========================================= */
+    function formatNaira(num) {
+      return "₦" + Number(num || 0).toLocaleString("en-NG");
+    }
+
+    function formatTimestamp(iso) {
+      if (!iso) return "";
+      return new Date(iso).toLocaleString("en-NG", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function formatWhatsAppNumber(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.startsWith("234") && digits.length >= 13) return digits;
+      if (digits.startsWith("0") && digits.length === 11) return "234" + digits.slice(1);
+      if (digits.length === 10) return "234" + digits;
+      return digits;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied to clipboard!");
+      } catch (_) {
+        showToast("Copy failed — please try again.");
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function getActiveGroup() {
+      return groups.find(g => g.id === activeGroupId) || null;
+    }
+
+    function addLog(group, text) {
+      if (!Array.isArray(group.logs)) group.logs = [];
+      group.logs.unshift({ text, time: new Date().toISOString() });
+      if (group.logs.length > 60) group.logs.pop();
+    }
+
+    /* =========================================
+       Theme Management
+       ========================================= */
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      const icon = isDark ? "☀️" : "🌙";
+      document.getElementById("themeToggleDash").textContent = icon;
+      document.getElementById("themeToggleGroup").textContent = icon;
+    }
+
+    function toggleTheme() {
+      const next = !document.body.classList.contains("dark");
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next ? "1" : "0"); } catch (_) {}
+    }
+
+    try {
+      applyTheme(localStorage.getItem(THEME_KEY) === "1");
+    } catch (_) {}
+
+    /* =========================================
+       Persistence (Guest localStorage & Firestore)
+       ========================================= */
+    function saveLocalGroups() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+      } catch (_) {}
+    }
+
+    function loadLocalGroups() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          groups = [createSampleGroup()];
+          saveLocalGroups();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        groups = Array.isArray(parsed) && parsed.length > 0 ? parsed : [createSampleGroup()];
+      } catch (_) {
+        groups = [createSampleGroup()];
+      }
+    }
+
+    async function persistGroup(group) {
+      saveLocalGroups();
+      if (!isGuestMode && db && currentUser) {
+        try {
+          const ref = doc(db, "artifacts", appId, "users", currentUser.uid, "groups", group.id);
+          await setDoc(ref, group);
+        } catch (err) {
+          console.error("Cloud sync error:", err);
+          showToast("Saved offline — will sync when online");
+        }
+      }
+    }
+
+    async function removeGroup(groupId) {
+      groups = groups.filter(g => g.id !== groupId);
+      saveLocalGroups();
+      if (!isGuestMode && db && currentUser) {
+        try {
+          const ref = doc(db, "artifacts", appId, "users", currentUser.uid, "groups", groupId);
+          await deleteDoc(ref);
+        } catch (err) {
+          console.error("Delete sync error:", err);
+        }
+      }
+    }
+
+    function startCloudListener(uid) {
+      if (unsubscribeGroups) unsubscribeGroups();
+      const colRef = collection(db, "artifacts", appId, "users", uid, "groups");
+      unsubscribeGroups = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const cloudGroups = [];
+          snapshot.forEach((docSnap) => {
+            cloudGroups.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          if (cloudGroups.length > 0) {
+            groups = cloudGroups;
+            saveLocalGroups();
+          } else if (groups.length === 0) {
+            const sample = createSampleGroup();
+            groups = [sample];
+            persistGroup(sample);
+          }
+          renderApp();
+        },
+        (err) => {
+          console.error("Firestore listener error:", err);
+          showToast("Offline mode active");
+        }
+      );
+    }
+
+    /* =========================================
+       View Switching & Rendering
+       ========================================= */
+    function showScreen(name) {
+      document.getElementById("authScreen").classList.toggle("hidden", name !== "auth");
+      document.getElementById("dashboardView").classList.toggle("hidden", name !== "dashboard");
+      document.getElementById("groupView").classList.toggle("hidden", name !== "group");
+    }
+
+    function renderApp() {
+      const badge = document.getElementById("syncBadgeDash");
+      const userDisplay = document.getElementById("userEmailDisplay");
+
+      if (isGuestMode) {
+        badge.className = "sync-badge guest";
+        badge.textContent = "Guest / Offline";
+        userDisplay.textContent = "Saved privately on this device";
+      } else if (currentUser) {
+        badge.className = "sync-badge online";
+        badge.textContent = "Cloud Synced";
+        userDisplay.textContent = currentUser.email || "Signed in";
+      }
+
+      if (activeGroupId && getActiveGroup()) {
+        showScreen("group");
+        renderGroupView();
+      } else {
+        activeGroupId = null;
+        showScreen("dashboard");
+        renderDashboard();
+      }
+    }
+
+    function renderDashboard() {
+      document.getElementById("groupCountDisplay").textContent = groups.length;
+      const grid = document.getElementById("groupGrid");
+      grid.innerHTML = "";
+
+      if (groups.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No savings circles yet. Tap <strong>+ New Group</strong> to create your first Ajo or Esusu.</div>`;
+        return;
+      }
+
+      groups.forEach((group) => {
+        const members = Array.isArray(group.members) ? group.members : [];
+        const cycle = group.currentCycle || 1;
+        const cyclePayments = (group.payments && group.payments[cycle]) || {};
+        const paidCount = members.filter(m => cyclePayments[m.id]?.paid).length;
+        const collected = paidCount * (group.amount || 0);
+        const target = members.length * (group.amount || 0);
+
+        const card = document.createElement("article");
+        card.className = "group-card";
+        card.innerHTML = `
+          <div class="group-card-top">
+            <div>
+              <div class="group-card-name">${escapeHtml(group.name)}</div>
+              <div class="group-card-meta">${formatNaira(group.amount)} · ${escapeHtml(group.frequency || "Monthly")} · Cycle ${cycle}</div>
+            </div>
+            <div class="card-top-actions">
+              <button class="edit-member-btn" data-edit-grp="${group.id}">Edit</button>
+              <button class="delete-btn" data-del-grp="${group.id}" aria-label="Delete group">×</button>
+            </div>
+          </div>
+          <div class="group-card-stats">
+            <span>${members.length} members (${paidCount} paid)</span>
+            <strong>${formatNaira(collected)} / ${formatNaira(target)}</strong>
+          </div>
+        `;
+
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          activeGroupId = group.id;
+          renderApp();
+        });
+
+        card.querySelector("[data-edit-grp]").addEventListener("click", () => {
+          openGroupModal(group);
+        });
+
+        card.querySelector("[data-del-grp]").addEventListener("click", () => {
+          openConfirm(
+            "Delete Group",
+            `Permanently delete "${group.name}" and its records?`,
+            async () => {
+              await removeGroup(group.id);
+              renderApp();
+              showToast("Group deleted");
+            }
+          );
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderGroupView() {
+      const group = getActiveGroup();
+      if (!group) return;
+
+      const cycle = group.currentCycle || 1;
+      const members = Array.isArray(group.members) ? group.members : [];
+      if (!group.payments) group.payments = {};
+      if (!group.payments[cycle]) group.payments[cycle] = {};
+      if (!group.cycleDates) group.cycleDates = {};
+      if (!Array.isArray(group.logs)) group.logs = [];
+
+      const cyclePayments = group.payments[cycle];
+      const recipientIdx = members.length > 0 ? (cycle - 1) % members.length : -1;
+      const recipient = recipientIdx >= 0 ? members[recipientIdx] : null;
+
+      document.getElementById("groupNameDisplay").textContent = group.name;
+      document.getElementById("groupMetaDisplay").textContent =
+        `${formatNaira(group.amount)} per member · ${group.frequency}`;
+      document.getElementById("cycleLabel").textContent = `Cycle ${cycle}`;
+      document.getElementById("freqBadge").textContent = group.frequency;
+      document.getElementById("prevCycleBtn").disabled = cycle <= 1;
+      document.getElementById("cycleDateInput").value = group.cycleDates[cycle] || "";
+
+      const paidCount = members.filter(m => cyclePayments[m.id]?.paid).length;
+      const totalTarget = members.length * group.amount;
+      const totalCollected = paidCount * group.amount;
+      const percent = members.length > 0 ? Math.round((paidCount / members.length) * 100) : 0;
+
+      document.getElementById("totalCollectedDisplay").textContent = formatNaira(totalCollected);
+      document.getElementById("totalTargetDisplay").textContent = `of ${formatNaira(totalTarget)} target`;
+      document.getElementById("paidCountDisplay").textContent = `${paidCount} / ${members.length}`;
+      document.getElementById("percentDisplay").textContent = `${percent}% complete`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+      document.getElementById("nextPayoutName").textContent = recipient
+        ? `${recipient.name} (#${recipientIdx + 1})`
+        : "Add members to start";
+      document.getElementById("payoutPotAmount").textContent = formatNaira(totalTarget);
+
+      // Members
+      const listEl = document.getElementById("memberList");
+      listEl.innerHTML = "";
+
+      if (members.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No members yet. Tap <strong>+ Add Member</strong> to begin.</div>`;
+      } else {
+        members.forEach((member, idx) => {
+          const rec = cyclePayments[member.id];
+          const isPaid = Boolean(rec && rec.paid);
+          const isRecipient = idx === recipientIdx;
+          const hasBeenPaidOut = idx < recipientIdx;
+
+          let badgeClass = "pending";
+          let badgeText = "Pending Rotation";
+          if (isRecipient) { badgeClass = "collecting"; badgeText = "Collecting This Cycle"; }
+          else if (hasBeenPaidOut) { badgeClass = "paid-out"; badgeText = "Paid Out"; }
+
+          const phone = formatWhatsAppNumber(member.phone);
+          const msg = isPaid
+            ? `Hello ${member.name}, confirming your ${formatNaira(group.amount)} contribution for ${group.name} (Cycle ${cycle}).\nRecorded: ${formatTimestamp(rec.paidAt)}\nCollecting this cycle: ${recipient ? recipient.name : "TBD"}.\nThank you!`
+            : `Hello ${member.name}, friendly reminder for your ${formatNaira(group.amount)} contribution for ${group.name} (Cycle ${cycle}).\nCollecting this cycle: ${recipient ? recipient.name : "TBD"}.\nKindly confirm once sent. Thank you!`;
+          const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+
+          const card = document.createElement("article");
+          card.className = `member-card${isPaid ? " is-paid" : ""}${isRecipient ? " is-recipient" : ""}`;
+          card.innerHTML = `
+            <div class="member-top">
+              <div class="member-identity">
+                <div class="rotation-badge">${idx + 1}</div>
+                <div>
+                  <div class="member-name">${escapeHtml(member.name)}</div>
+                  <div class="member-phone">${escapeHtml(member.phone)}</div>
+                  <div class="badges-row">
+                    <span class="status-pill ${badgeClass}">${badgeText}</span>
+                  </div>
+                  ${isPaid && rec.paidAt ? `<div class="paid-timestamp">Paid ${formatTimestamp(rec.paidAt)}</div>` : ""}
+                </div>
+              </div>
+              <div class="card-top-actions">
+                <button class="edit-member-btn" data-edit-m="${member.id}">Edit</button>
+                <button class="delete-btn" data-del-m="${member.id}" aria-label="Remove member">×</button>
+              </div>
+            </div>
+            <div class="member-actions">
+              <button class="toggle-paid-btn ${isPaid ? "paid" : ""}" data-toggle-m="${member.id}">
+                ${isPaid ? "✓ Paid" : "Mark Paid"}
+              </button>
+              <a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">
+                ${isPaid ? "WA Receipt" : "WA Remind"}
+              </a>
+            </div>
+          `;
+
+          card.querySelector("[data-toggle-m]").addEventListener("click", () => {
+            if (isPaid) {
+              delete cyclePayments[member.id];
+              addLog(group, `Marked ${member.name} as Unpaid (Cycle ${cycle}).`);
+              showToast(`${member.name} marked unpaid`);
+            } else {
+              cyclePayments[member.id] = { paid: true, paidAt: new Date().toISOString() };
+              addLog(group, `Marked ${member.name} as Paid — ${formatNaira(group.amount)} (Cycle ${cycle}).`);
+              showToast(`Payment recorded for ${member.name}`);
+            }
+            persistGroup(group);
+            renderGroupView();
+          });
+
+          card.querySelector("[data-edit-m]").addEventListener("click", () => {
+            openMemberModal(member);
+          });
+
+          card.querySelector("[data-del-m]").addEventListener("click", () => {
+            openConfirm(
+              "Remove Member",
+              `Remove ${member.name} from ${group.name}?`,
+              () => {
+                group.members = group.members.filter(m => m.id !== member.id);
+                addLog(group, `Removed ${member.name} from rotation.`);
+                persistGroup(group);
+                renderGroupView();
+                showToast(`${member.name} removed`);
+              }
+            );
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      // Activity Log
+      document.getElementById("logCount").textContent = group.logs.length;
+      document.getElementById("activityLogList").innerHTML = group.logs
+        .map(item => `<li class="log-item"><span>${escapeHtml(item.text)}</span><span class="log-time">${formatTimestamp(item.time)}</span></li>`)
+        .join("");
+    }
+
+    function buildSummaryText(group) {
+      const cycle = group.currentCycle || 1;
+      const members = group.members || [];
+      const cyclePayments = (group.payments && group.payments[cycle]) || {};
+      const recipientIdx = members.length > 0 ? (cycle - 1) % members.length : -1;
+      const recipient = recipientIdx >= 0 ? members[recipientIdx] : null;
+      const dueDate = (group.cycleDates && group.cycleDates[cycle]) ? `\nDue Date: ${group.cycleDates[cycle]}` : "";
+      let paidCount = 0;
+
+      const lines = members.map((m, i) => {
+        const paid = Boolean(cyclePayments[m.id]?.paid);
+        if (paid) paidCount++;
+        return `${i + 1}. ${m.name} — ${paid ? "✅ Paid" : "⏳ Pending"}`;
+      });
+
+      return [
+        `*${group.name} — Cycle ${cycle} (${group.frequency})*${dueDate}`,
+        `Contribution: ${formatNaira(group.amount)} per member`,
+        `Collected: ${formatNaira(paidCount * group.amount)} / ${formatNaira(members.length * group.amount)} (${paidCount}/${members.length} paid)`,
+        `Next Payout: ${recipient ? recipient.name : "—"}`,
+        "",
+        "*Member Status:*",
+        ...lines,
+        "",
+        `Updated: ${formatTimestamp(new Date().toISOString())}`
+      ].join("\n");
+    }
+
+    /* =========================================
+       Modals
+       ========================================= */
+    function openGroupModal(group = null) {
+      editingGroupId = group ? group.id : null;
+      document.getElementById("groupModalTitle").textContent = group ? "Edit Circle Settings" : "New Savings Circle";
+      document.getElementById("saveGroupBtn").textContent = group ? "Save Changes" : "Create Group";
+      document.getElementById("inputGroupName").value = group ? group.name : "";
+      document.getElementById("inputAmount").value = group ? group.amount : 20000;
+      document.getElementById("inputFrequency").value = group ? group.frequency : "Monthly";
+      document.getElementById("groupModal").classList.remove("hidden");
+    }
+
+    function openMemberModal(member = null) {
+      editingMemberId = member ? member.id : null;
+      document.getElementById("memberModalTitle").textContent = member ? "Edit Member" : "Add Member";
+      document.getElementById("memberSubmitBtn").textContent = member ? "Save Changes" : "Add to Circle";
+      document.getElementById("inputMemberName").value = member ? member.name : "";
+      document.getElementById("inputMemberPhone").value = member ? member.phone : "";
+      document.getElementById("memberModal").classList.remove("hidden");
+    }
+
+    /* =========================================
+       Event Listeners
+       ========================================= */
+    document.getElementById("themeToggleDash").addEventListener("click", toggleTheme);
+    document.getElementById("themeToggleGroup").addEventListener("click", toggleTheme);
+
+    // Auth Tabs
+    document.getElementById("tabLogin").addEventListener("click", () => {
+      authMode = "login";
+      document.getElementById("tabLogin").classList.add("active");
+      document.getElementById("tabSignup").classList.remove("active");
+      document.getElementById("authSubmitBtn").textContent = "Sign In";
+    });
+    document.getElementById("tabSignup").addEventListener("click", () => {
+      authMode = "signup";
+      document.getElementById("tabSignup").classList.add("active");
+      document.getElementById("tabLogin").classList.remove("active");
+      document.getElementById("authSubmitBtn").textContent = "Create Account";
+    });
+
+    function showAuthError(msg) {
+      const el = document.getElementById("authError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("authError").classList.add("hidden");
+      if (!auth) {
+        showAuthError("Cloud sync is not configured on this preview. Tap 'Try Offline / Guest Mode' below.");
+        return;
+      }
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      try {
+        if (authMode === "login") {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        showAuthError(err.message || "Authentication failed.");
+      }
+    });
+
+    document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      document.getElementById("authError").classList.add("hidden");
+      if (!auth) {
+        showAuthError("Google Sign-In requires Firebase config. Tap 'Try Offline / Guest Mode' below.");
+        return;
+      }
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          showAuthError("Google popup was blocked by this preview window. Use 'Create Account' with your Email & Password above, or tap 'Try Offline / Guest Mode' below.");
+        } else {
+          showAuthError(err.message || "Google sign-in failed.");
+        }
+      }
+    });
+
+    document.getElementById("guestModeBtn").addEventListener("click", () => {
+      isGuestMode = true;
+      currentUser = null;
+      loadLocalGroups();
+      renderApp();
+      showToast("Opened in Offline Guest Mode");
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      if (unsubscribeGroups) { unsubscribeGroups(); unsubscribeGroups = null; }
+      isGuestMode = false;
+      activeGroupId = null;
+      if (auth && currentUser) {
+        try { await signOut(auth); } catch (_) {}
+      }
+      currentUser = null;
+      showScreen("auth");
+    });
+
+    // Dashboard & Navigation
+    document.getElementById("openNewGroupBtn").addEventListener("click", () => openGroupModal(null));
+    document.getElementById("backToDashBtn").addEventListener("click", () => {
+      activeGroupId = null;
+      renderApp();
+    });
+    document.getElementById("openSettingsBtn").addEventListener("click", () => openGroupModal(getActiveGroup()));
+
+    document.getElementById("closeGroupModalBtn").addEventListener("click", () => {
+      document.getElementById("groupModal").classList.add("hidden");
+    });
+
+    document.getElementById("groupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("inputGroupName").value.trim();
+      const amount = Number(document.getElementById("inputAmount").value) || 20000;
+      const frequency = document.getElementById("inputFrequency").value;
+      if (!name) return;
+
+      if (editingGroupId) {
+        const g = groups.find(x => x.id === editingGroupId);
+        if (g) {
+          g.name = name;
+          g.amount = amount;
+          g.frequency = frequency;
+          addLog(g, `Updated settings: ${name} (${formatNaira(amount)}, ${frequency}).`);
+          persistGroup(g);
+          showToast("Group updated");
+        }
+      } else {
+        const newGrp = {
+          id: "grp_" + Date.now().toString(36),
+          name,
+          amount,
+          frequency,
+          currentCycle: 1,
+          members: [],
+          payments: {},
+          cycleDates: {},
+          logs: [{ text: `Created circle "${name}".`, time: new Date().toISOString() }]
+        };
+        groups.unshift(newGrp);
+        persistGroup(newGrp);
+        activeGroupId = newGrp.id;
+        showToast("New circle created!");
+      }
+
+      document.getElementById("groupModal").classList.add("hidden");
+      renderApp();
+    });
+
+    // Cycle Controls
+    document.getElementById("prevCycleBtn").addEventListener("click", () => {
+      const g = getActiveGroup();
+      if (g && (g.currentCycle || 1) > 1) {
+        g.currentCycle--;
+        persistGroup(g);
+        renderGroupView();
+      }
+    });
+
+    document.getElementById("nextCycleBtn").addEventListener("click", () => {
+      const g = getActiveGroup();
+      if (g) {
+        g.currentCycle = (g.currentCycle || 1) + 1;
+        persistGroup(g);
+        renderGroupView();
+      }
+    });
+
+    document.getElementById("cycleDateInput").addEventListener("change", (e) => {
+      const g = getActiveGroup();
+      if (!g) return;
+      if (!g.cycleDates) g.cycleDates = {};
+      g.cycleDates[g.currentCycle || 1] = e.target.value;
+      addLog(g, `Set Cycle ${g.currentCycle || 1} due date to ${e.target.value || "unset"}.`);
+      persistGroup(g);
+      renderGroupView();
+      showToast("Cycle date saved");
+    });
+
+    // Member Modal
+    document.getElementById("openAddMemberBtn").addEventListener("click", () => openMemberModal(null));
+    document.getElementById("closeMemberModalBtn").addEventListener("click", () => {
+      document.getElementById("memberModal").classList.add("hidden");
+    });
+
+    document.getElementById("memberForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const g = getActiveGroup();
+      if (!g) return;
+      const name = document.getElementById("inputMemberName").value.trim();
+      const phone = document.getElementById("inputMemberPhone").value.trim();
+      if (!name || !phone) return;
+      if (!Array.isArray(g.members)) g.members = [];
+
+      if (editingMemberId) {
+        const m = g.members.find(x => x.id === editingMemberId);
+        if (m) {
+          addLog(g, `Updated member: ${m.name} → ${name} (${phone}).`);
+          m.name = name;
+          m.phone = phone;
+          showToast(`${name} updated`);
+        }
+      } else {
+        g.members.push({ id: "m_" + Date.now().toString(36), name, phone });
+        addLog(g, `Added ${name} (${phone}) to rotation.`);
+        showToast(`${name} added`);
+      }
+
+      persistGroup(g);
+      document.getElementById("memberModal").classList.add("hidden");
+      renderGroupView();
+    });
+
+    // Activity Log Toggle
+    document.getElementById("toggleLogBtn").addEventListener("click", function () {
+      const list = document.getElementById("activityLogList");
+      const hidden = list.classList.toggle("hidden");
+      this.setAttribute("aria-expanded", String(!hidden));
+      document.getElementById("logChevron").textContent = hidden ? "▾" : "▴";
+    });
+
+    // Share Read-Only & Summary
+    document.getElementById("copySummaryBtn").addEventListener("click", () => {
+      const g = getActiveGroup();
+      if (g) copyTextToClipboard(buildSummaryText(g));
+    });
+
+    document.getElementById("openShareBtn").addEventListener("click", () => {
+      const g = getActiveGroup();
+      if (!g) return;
+      document.getElementById("sharePreviewText").textContent = buildSummaryText(g);
+      document.getElementById("shareModal").classList.remove("hidden");
+    });
+
+    document.getElementById("closeShareModalBtn").addEventListener("click", () => {
+      document.getElementById("shareModal").classList.add("hidden");
+    });
+
+    document.getElementById("copyShareSnapshotBtn").addEventListener("click", () => {
+      copyTextToClipboard(document.getElementById("sharePreviewText").textContent);
+    });
+
+    // Export / Import Backup
+    document.getElementById("exportAllBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(groups, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ajo-ledger-all-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded!");
+    });
+
+    const importFileInput = document.getElementById("importFileInput");
+    document.getElementById("importAllBtn").addEventListener("click", () => importFileInput.click());
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = Array.isArray(parsed) ? parsed : [parsed];
+          if (imported.length === 0 || !imported[0].name) {
+            showToast("Invalid backup file.");
+            return;
+          }
+          imported.forEach((g) => {
+            if (!g.id) g.id = "grp_" + Math.random().toString(36).slice(2, 9);
+            const idx = groups.findIndex(x => x.id === g.id);
+            if (idx >= 0) groups[idx] = g;
+            else groups.unshift(g);
+            persistGroup(g);
+          });
+          renderApp();
+          showToast("Backup restored!");
+        } catch (_) {
+          showToast("Could not read JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = "";
+    });
+
+    // Confirm Modal
+    document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.add("hidden");
+      pendingConfirmAction = null;
+    });
+    document.getElementById("confirmOkBtn").addEventListener("click", () => {
+      const fn = pendingConfirmAction;
+      document.getElementById("confirmModal").classList.add("hidden");
+      pendingConfirmAction = null;
+      if (fn) fn();
+    });
+
+    /* =========================================
+       Boot
+       ========================================= */
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          currentUser = user;
+          isGuestMode = false;
+          loadLocalGroups();
+          startCloudListener(user.uid);
+          renderApp();
+        } else if (!isGuestMode) {
+          showScreen("auth");
+        }
+      });
+
+      if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+        signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+      }
+    } else {
+      showScreen("auth");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
