@@ -41,7 +41,7 @@ async function sendWhatsAppReminder(toE164, memberName) {
     const text = await res.text();
     throw new Error(`Twilio error ${res.status}: ${text}`);
   }
-
+}
   
   
     
