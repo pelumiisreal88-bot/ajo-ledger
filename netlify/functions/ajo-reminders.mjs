@@ -81,8 +81,8 @@ export const config = {
     
 
   
-};
 
-export const config = {
-  schedule: "0 7 * * *", // 07:00 UTC = 08:00 WAT
-};
+
+
+  
+
