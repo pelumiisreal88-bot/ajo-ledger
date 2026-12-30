@@ -17,28 +17,44 @@ export default async (req) => {
 const authToken = process.env.TWILIO_AUTH_TOKEN;
 const from = process.env.TWILIO_WHATSAPP_FROM || "whatsapp:+17372508034";
 
-async function sendWhatsAppReminder(toE164, body) {
+const contentSid = process.env.TWILIO_CONTENT_SID;
+
+async function sendWhatsAppReminder(toE164, memberName) {
   const url = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
   const auth = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
   const params = new URLSearchParams({
     From: from,
     To: `whatsapp:${toE164}`,
-    Body: body,
+    ContentSid: contentSid,
+    ContentVariables: JSON.stringify({ "1": memberName || "member", "2": "today" }),
   });
-
-  const res = await fetch(url, {
+ const res = await fetch(url, {
     method: "POST",
     headers: {
       Authorization: `Basic ${auth}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
-    body: params,
+    body: params.toString(),
   });
 
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || "Twilio send failed");
-  return data.sid;
-}
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Twilio error ${res.status}: ${text}`);
+  }
+
+  
+  
+    
+  
+  
+
+  
+    
+  
+    
+      
+  
+
   
 
   // Query members with pending/due contributions (adjust collection/fields to match your ledger)
@@ -55,9 +71,9 @@ async function sendWhatsAppReminder(toE164, body) {
       ? member.phone
       : `+234${member.phone.replace(/^0/, "")}`;
 
-    const message = `Hi ${member.name || "there"}, this is a reminder that your Ajo contribution is due. Thank you!`;
+    
 
-    await sendWhatsAppReminder(toE164, message);
+    await sendWhatsAppReminder(toE164, member.name || "there");
       
       
         
